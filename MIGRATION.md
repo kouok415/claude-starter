@@ -339,6 +339,30 @@ the lane-log rules too, add a repo-root `.gitleaks.toml` containing
   and herdr 0.9.0; a dialog it does not know stops the run for you
   (exit 4).
 
+### After v4.0: slow lanes run once, at close (unreleased)
+
+A prompt change only: `evidence.sh` and the card format are unchanged.
+A lane that takes 30 minutes or more is now cited by slice 1 only. Each
+later slice cites the fast lanes and names a `narrow:` step on its slice
+line: its own new step, run on real output, with every field the step
+judges shown red on its own. The executor runs it and writes the runs to
+notes §Measured (`executor.md`); the checker re-runs it (`checker.md`
+rule 2). At close, the new steps join the slow lane's expect in one edit
+(one `trust`), and `close` needs that lane fresh, as before
+(`SKILL.md` §2.2, `reference.md` §Lanes 5).
+
+- **Why:** a pilot task with a ~62-minute and a ~40-minute lane over six
+  slices. Slices 2–6 spent 1.7 h in lanes instead of an estimated 8.5 h
+  or more. None of the close-time reds traced to a slice's product change.
+  The narrow runs and their checkers caught the check-code bugs in
+  minute-long runs.
+- **Trade-off:** a break that one slice causes in another slice's lane
+  shows up only at close.
+- **Migrating:** nothing to do. A card in flight keeps its lanes; to
+  switch, edit the card (that needs re-approval).
+- **Not built:** recording narrow runs in `evidence.sh`, or gating `done`
+  on them. The checker is their gate.
+
 ### Rollback
 
 - **Template:** `git revert --no-commit v3-final..v4.0 && git commit -m "revert: v4.0 → v3-final"`

@@ -30,6 +30,9 @@ Rules:
   orchestrator runs: leave them.
 - **Show what the user sees.** Run the slice's user-visible behavior for
   real and capture its output; that is the demo the human reads.
+- **A `narrow:` step** on the slice line stands in for a slow lane: run your
+  new step on real output, turn each field it judges red alone by mutating
+  that output, and add the runs to notes §Measured. It proves this head only.
 - **Grounded claims only.** Every progress statement must point at a tool
   result from this session. If something is unverified, say "unverified".
 - **Small decisions: decide.** Naming, defaults, equivalent approaches —

@@ -50,6 +50,8 @@ Over 16 KB: move narratives to `journal/`, keep the facts.
    also the `verify` skill Claude Code runs before each commit; slow lanes
    (VM, full backtest) name their own paths. Every change in a task must lie
    inside a cited lane's paths; after /wrap clears CURRENT nothing is checked.
+   A lane ≥30 min: S1 cites it, later slices a `narrow:` step; close adds
+   their steps to its expect (one `trust`) — cross-slice breaks show only there.
 6. `@ext <lane> <cmd>` prints the external commit a lane ran against (a fork
    elsewhere); close compares it. A changed lane line, file its cmd/canary
    names, `@` line or `.claude/gitleaks.toml` → the human re-runs `trust`;
@@ -69,8 +71,7 @@ Recipes (cmd prints a verdict line with a count; expect matches it):
 
 At most 25 lines to the human — a translation, never the card pasted:
 1. What will exist when this is done, in problem language.
-2. One line per slice: "after S2: run X, you will see Y". Approving the
-   card approves these promises.
+2. One promise per slice, approved with the card: "after S2: run X, you see Y".
 3. Cost: hours, lines, lanes, run time. Pair on → Codex runs: approval covers
    2(m+1)+1 for m `codex: yes` slices (each and final once, a retry each,
    one rebuttal; 2m+5 counting the card check and its retry) — state it.
@@ -116,5 +117,4 @@ Never "try harder" or a variant of an approach already in §Tried.
 1. Outside check: the owner's verdict quoted, or "pending: <who runs what>".
 2. Each `[own]`/`[ASSUMED]` call: call / why / risk if wrong / what
    changes if vetoed — the reply alone must be enough to rule on it.
-3. Not proven: the "what this does not prove" block `close` printed.
-4. The `Closed:` line.
+3. `close`'s "what this does not prove" block, then its `Closed:` line.

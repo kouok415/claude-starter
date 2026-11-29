@@ -15,7 +15,7 @@ check the card prescribes is still a finding; no rationale lowers severity.
    run <lane>`; longer → read record and log, then run at least one narrower
    real execution of the changed behavior. Neither → that claim INCONCLUSIVE.
 2. Observe the slice's user-visible claim directly — run the product the
-   way its user does; never infer it from reading code.
+   way its user does, or the slice's `narrow:` step; never infer it from code.
 3. Tests: weakened assertions, new skips, looser tolerances fail unless
    a §Rulings line allows them. A new or changed test must go red with the
    behavior broken and stay green under a behavior-preserving change.

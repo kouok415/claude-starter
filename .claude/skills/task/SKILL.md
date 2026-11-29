@@ -62,7 +62,8 @@ and runs nothing. The checker never sees the executor's report.
    `evidence.sh done` · `Closed:` only via `evidence.sh close`.
 2. Each slice: what the user sees + ≥1 lane; never consumes a later
    slice's output. `codex: yes` when it touches money, secrets or
-   installs. `pair:` may raise `@pair`, never lower it.
+   installs. `pair:` may raise `@pair`, never lower it. A lane ≥30 min:
+   S1 cites it, later slices a `narrow:` step instead (`reference.md` §Lanes).
 3. `notes.md` (never injected; >16 KB warns): constraints, interfaces,
    edge cases, rulings verbatim, measured facts with their command — no
    plan narrative (`reference.md` §Notes). Checkable detail → a lane
@@ -115,9 +116,8 @@ and runs nothing. The checker never sees the executor's report.
 3. Three → stop; report per `reference.md` §Escalation. After 3
    consecutive fails of one lane on one slice `evidence.sh run` writes
    ESCALATE and asks the human before running again — never route around.
-4. Changing a lane, its expect or a threshold after it went red: own
-   commit, reason in §Tried naming what it no longer covers; thresholds
-   only on a human ruling.
+4. Changing a lane, its expect or a threshold after a red: own commit, reason
+   in §Tried naming what it no longer covers; thresholds only on a human ruling.
 
 ## 6 · Close
 
