@@ -210,8 +210,8 @@ sync 蓋的是 `partial-sync:` 戳記,不是 `synced-to:`。專案裡若有在 v
    `.claude/gitleaks.toml` 的雜湊釘住 —— 任何一項改了,都要你重新 trust。
    唯一的例外:slice 自己改了只有指令提到的檔案(它擴充的 verify 腳本),
    canary 仍然失敗時由 `evidence.sh run` 自己重新 trust;`close` 會把這些
-   lane 列出來,讓你在合併前審過。跑 30 分鐘以上的 lane 只由 slice 1
-   引用:之後每個 slice 用 `narrow:` 在真實輸出上證明自己新增的那一步
+   lane 列出來,讓你在合併前審過。v4.0.1 起,跑 30 分鐘以上的 lane 只由
+   slice 1 引用:之後每個 slice 用 `narrow:` 在真實輸出上證明自己新增的那一步
    (這一步判定的每個欄位都要單獨變紅過一次),checker 會重跑它,完整的
    lane 在 close 時跑一次 —— 所以一個 slice 弄壞另一個 slice 的 lane,
    要到 close 才看得到。

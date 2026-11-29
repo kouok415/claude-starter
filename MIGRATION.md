@@ -3,7 +3,7 @@
 Eighteen migrations live here (docs are bilingual elsewhere; this file and the
 English README are the authority when translations drift):
 
-- **[-9. claude-starter v3-final → v4.0](#-9-claude-starter-v3-final--v40)** — the evidence release: v4.0 replaces `/task` v3 — a one-page task card replaces spec/plan/brief/lessons and the planning crew; only `scripts/evidence.sh` can mark a slice done, from trusted lanes that ran on the current content; the Stop gate runs no lane; one checker per slice; Codex at the card, high-stakes slices and the close; nine files retired by sync.
+- **[-9. claude-starter v3-final → v4.0](#-9-claude-starter-v3-final--v40)** — the evidence release: v4.0 replaces `/task` v3 — a one-page task card replaces spec/plan/brief/lessons and the planning crew; only `scripts/evidence.sh` can mark a slice done, from trusted lanes that ran on the current content; the Stop gate runs no lane; one checker per slice; Codex at the card, high-stakes slices and the close; nine files retired by sync. (v4.0.1) A lane of 30 minutes or more runs in slice 1 and at close, while later slices prove a `narrow:` step; syncs from a linked worktree keep the v3 runtime ignores the main checkout still needs, and they find its pre-commit hook.
 - **[-8. claude-starter v3.14.5 → v3-final](#-8-claude-starter-v3145--v3-final)** — the last v3 release (`v3-final` = `776624a`): in-flight deferral from the Stop payload, research template + /setup Verify, pair ledger rulings, sharper checker prompts, checker audits, `/number-check`, pair-codex transport, completion and profile fixes.
 - **[-7. claude-starter v3.14 → v3.14.5](#-7-claude-starter-v314--v3145)** — the
   single-rm-tier patch: the `Bash(rm -rf:*)` ask rule leaves
@@ -339,7 +339,7 @@ the lane-log rules too, add a repo-root `.gitleaks.toml` containing
   and herdr 0.9.0; a dialog it does not know stops the run for you
   (exit 4).
 
-### After v4.0: slow lanes run once, at close (unreleased)
+### v4.0.1: slow lanes run once, at close
 
 A prompt change only: `evidence.sh` and the card format are unchanged.
 A lane that takes 30 minutes or more is now cited by slice 1 only. Each
@@ -362,6 +362,29 @@ rule 2). At close, the new steps join the slow lane's expect in one edit
   switch, edit the card (that needs re-approval).
 - **Not built:** recording narrow runs in `evidence.sh`, or gating `done`
   on them. The checker is their gate.
+
+### v4.0.1: syncs from a linked worktree
+
+A fleet sync runs `sync-project.sh` in a fresh linked worktree of each
+project, where `.git` is a file and the main checkout's gitignored files
+are absent. Two v4.0 checks read only the worktree:
+
+- **The v3 task-runtime `.gitignore` block** (R32) was dropped whenever
+  the worktree itself held no `tasks/*/STATUS.md`, `.last-verify`,
+  `.gate-cache` or `pair/.fp-*` — always, in a fresh worktree — so the
+  main checkout's leftovers showed up in `git status` after the merge. It
+  now looks in every checkout of the repo, and the suggestion names the
+  one that still holds them.
+- **"pre-commit config present but not installed"** fired in every linked
+  worktree, since it looked for `$TARGET/.git/hooks/pre-commit`. It now
+  asks git where the hook lives (`rev-parse --git-path`, which also
+  honours `core.hooksPath`).
+
+Both apply only when the target is its repo's top level.
+**Migrating:** a project synced to v4.0 from a worktree may have lost
+the block while its main checkout still has v3 runtime files: delete
+those files (they are views, never memory), or restore the block from
+the sync commit's parent.
 
 ### Rollback
 

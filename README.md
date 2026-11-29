@@ -231,12 +231,12 @@ script can write, and an independent checker for every slice.
    again. The one exception: a slice's own edit of a file only the
    command names (the verify script it extends) is re-trusted by
    `evidence.sh run` itself while the canary still fails; `close` lists
-   those lanes for your review before merging. A lane that takes 30
-   minutes or more is cited by slice 1 only: each later slice proves its
-   own new step with a `narrow:` run on real output (every field the step
-   judges shown red on its own), the checker re-runs it, and the full lane
-   runs once at close — so a break one slice causes in another's lane
-   shows up only there.
+   those lanes for your review before merging. Since v4.0.1, a lane that
+   takes 30 minutes or more is cited by slice 1 only: each later slice
+   proves its own new step with a `narrow:` run on real output (every
+   field the step judges shown red on its own), the checker re-runs it,
+   and the full lane runs once at close — so a break one slice causes in
+   another's lane shows up only there.
 4. **Slice loop** — `evidence.sh start S<n>` → a fresh `executor` builds the
    slice, runs its lanes with `evidence.sh run` and commits by path → a
    fresh `checker` gets the card, the diff and the raw records — never the
