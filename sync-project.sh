@@ -64,6 +64,21 @@ STARTED=0 FINISHED=0 STAMPED="" TPLD="" GI_CHANGED=0 V3IDLE=0
 CORE=" .claude/settings.json .claude/hooks/stop-gate.sh .claude/hooks/session-start.sh .claude/hooks/spawn-log.sh .claude/hooks/bash-guard.sh .claude/hooks/guard-patterns.sh scripts/evidence.sh scripts/task-pair.sh .claude/skills/task/SKILL.md .claude/skills/task/reference.md .claude/skills/task/pair.md .claude/agents/executor.md .claude/agents/checker.md "
 is_core() { case "$CORE" in *" $1 "*) return 0 ;; esac; return 1; }
 
+# Fleet syncs run in a fresh linked worktree, where `.git` is a file and the
+# main checkout's gitignored files are absent. Git answers both questions only
+# when the target is its repo's top level (a project nested in another repo
+# would get the outer repo's answers).
+tgt_is_top() {
+  local top
+  top="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null)" || return 1
+  [ "$top" = "$(cd "$TARGET" && pwd -P)" ]
+}
+# Every checkout of the target's repo, the target first; one path per line.
+target_checkouts() {
+  (cd "$TARGET" && pwd -P)
+  if tgt_is_top; then git -C "$TARGET" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p'; fi
+}
+
 # The template's git history proves stock copies; its HEAD is what ships. A
 # checkout nested in another repository works too (paths go through ./).
 TPL_GIT=0
@@ -508,13 +523,20 @@ if [ "$UPDATE_STOCK" = 1 ] && [ "$CORE_HOLD" = 0 ] && [ "$gi_ok" = 1 ]; then
   fp2=$') — written\n# by scripts/task-pair.sh per run and removed on settle; never memory.\n.ai_context/tasks/*/pair/.fp-*\n'
   gi4="${gi4/"$fp1"[0-9][0-9][0-9]"$fp2"/}"
   if [ "$gi4" != "$gi" ]; then
+    # The block is shared by every checkout of the repo: a runtime file in any
+    # of them (the main checkout, when this is a fleet worktree) keeps it.
     v3rt=""
-    for f in "$TARGET"/.ai_context/tasks/*/STATUS.md "$TARGET"/.ai_context/tasks/*/.last-verify \
-             "$TARGET"/.ai_context/tasks/*/.gate-cache "$TARGET"/.ai_context/tasks/*/pair/.fp-*; do
-      if [ -e "$f" ]; then v3rt=1; fi
-    done
+    while IFS= read -r w; do
+      [ -n "$w" ] || continue
+      case "$v3rt" in *"[$w]"*) continue ;; esac
+      for f in "$w"/.ai_context/tasks/*/STATUS.md "$w"/.ai_context/tasks/*/.last-verify \
+               "$w"/.ai_context/tasks/*/.gate-cache "$w"/.ai_context/tasks/*/pair/.fp-*; do
+        if [ -e "$f" ]; then v3rt="${v3rt}[$w]"; break; fi
+      done
+    done < <(target_checkouts)
     if [ -n "$v3rt" ]; then
-      suggest+=("v3 task-runtime files exist (tasks/*/STATUS.md, .last-verify, .gate-cache, pair/.fp-*) — views, never memory; delete them, then re-run to drop their .gitignore lines")
+      v3in="${v3rt#"["}"; v3in="${v3in%"]"}"; v3in="${v3in//"]["/, }"
+      suggest+=("v3 task-runtime files exist (tasks/*/STATUS.md, .last-verify, .gate-cache, pair/.fp-*) in $v3in — views, never memory; delete them, then re-run to drop their .gitignore lines")
     else
       printf '%s' "$gi4" > "$TARGET/.gitignore"
       retired+=(".gitignore: v3 task-runtime block"); GI_CHANGED=1
@@ -582,7 +604,13 @@ if [ -f "$TARGET/.claude/done-lanes" ] && grep -qE '^@pair[[:space:]]+codex' "$T
   done
 fi
 
-if [ -f "$TARGET/.pre-commit-config.yaml" ] && [ ! -f "$TARGET/.git/hooks/pre-commit" ]; then
+# Git knows where the hook lives: the common dir for a linked worktree,
+# core.hooksPath when set.
+pc_hook="$TARGET/.git/hooks/pre-commit"
+if tgt_is_top && h="$(git -C "$TARGET" rev-parse --git-path hooks/pre-commit 2>/dev/null)"; then
+  case "$h" in /*) pc_hook="$h" ;; *) pc_hook="$TARGET/$h" ;; esac
+fi
+if [ -f "$TARGET/.pre-commit-config.yaml" ] && [ ! -f "$pc_hook" ]; then
   suggest+=("pre-commit config present but not installed — run: (cd \"$TARGET\" && pre-commit install)")
 fi
 # v4's files regex still lists gatelog|spawnlog (frozen v3 evidence), so

@@ -949,6 +949,21 @@ else
   rc=$(sy --update-stock "$T")
   { grep -qxF '.ai_context/tasks/*/STATUS.md' "$T/.gitignore" && grep -qxF '.ai_context/tasks/*/.gate-cache' "$T/.gitignore" && grep -qF 'v3 task-runtime files exist' "$WORK/sy.out"; } \
     && ok "#14 a leftover tasks/x/STATUS.md keeps the v3 ignores, with a note to delete it first" || no "#14 runtime file present (rc=$rc)"
+  # #14b-e: fleet syncs run in a fresh linked worktree (journal 2026-10-29 P1): the runtime
+  # file sits gitignored in the main checkout, and `.git` in the worktree is a file
+  M="$WORK/l136wm"; W="$WORK/l136ww"; rm -rf "$M" "$W"; t136 "$M"; pick .gitignore '.ai_context/tasks/*/pair/.fp-*' > "$M/.gitignore"
+  printf 'repos: []\n' > "$M/.pre-commit-config.yaml"; git -C "$M" init -q && git -C "$M" add -A && git -C "$M" commit -qm base
+  mkdir -p "$M/.ai_context/tasks/x"; echo view > "$M/.ai_context/tasks/x/STATUS.md"; printf '#!/bin/sh\n' > "$M/.git/hooks/pre-commit"
+  git -C "$M" worktree add -q "$W" >/dev/null 2>&1; MP="$(cd "$M" && pwd -P)"; rc=$(sy --update-stock "$W")
+  { [ ! -e "$W/.ai_context/tasks/x/STATUS.md" ] && grep -qxF '.ai_context/tasks/*/STATUS.md' "$W/.gitignore" && grep -qF "pair/.fp-*) in $MP — views" "$WORK/sy.out"; } \
+    && ok "#14b a linked worktree keeps the v3 ignores while the main checkout holds a runtime file, and names that checkout" || no "#14b worktree R32 (rc=$rc): $(grep -F 'task-runtime' "$WORK/sy.out")"
+  ! grep -qF 'pre-commit config present but not installed' "$WORK/sy.out" && ok "#14c a linked worktree finds the pre-commit hook installed in the common dir" || no "#14c hook in the common dir missed: $(grep -F 'pre-commit config' "$WORK/sy.out")"
+  rm "$M/.git/hooks/pre-commit"; rc=$(sy "$W")
+  grep -qF 'pre-commit config present but not installed' "$WORK/sy.out" && ok "#14d ...and still reports a hook nobody installed" || no "#14d missing hook not reported (rc=$rc)"
+  rm "$M/.ai_context/tasks/x/STATUS.md"; rc=$(sy --update-stock "$W")
+  { ! grep -qE 'gate-cache|STATUS\.md|last-verify|pair/\.fp-' "$W/.gitignore" && grep -qxF '  - .gitignore: v3 task-runtime block' "$WORK/sy.out"; } \
+    && ok "#14e ...and drops the block once no checkout holds a runtime file" || no "#14e block kept (rc=$rc): $(grep -F 'task-runtime' "$WORK/sy.out")"
+  git -C "$M" worktree remove --force "$W" >/dev/null 2>&1 || true
   T="$WORK/l136n"; t136 "$T"; { pick .ai_context/INDEX.md '<!-- schema: v3 -->'; echo '| custom | row |'; } > "$T/.ai_context/INDEX.md"; rc=$(sy --update-stock "$T")
   { grep -qF 'INDEX.md is schema v3' "$WORK/sy.out" && grep -qF "with the template's card.md / notes.md / donelog" "$WORK/sy.out" && grep -qF '| custom | row |' "$T/.ai_context/INDEX.md"; } \
     && ok "#15 a customized v3 INDEX is kept and gets the v4 hand-merge recipe (card.md rows)" || no "#15 v3 INDEX (rc=$rc)"
